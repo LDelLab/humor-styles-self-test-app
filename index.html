@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humor-Selbsttest für Primarlehrer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .start-screen, .question-screen, .results-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .start-screen p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .humor-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .humor-type {
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .humor-type.affiliativ { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .humor-type.selbstaufwertend { background: linear-gradient(135deg, #FF9800, #F57C00); }
+        .humor-type.aggressiv { background: linear-gradient(135deg, #f44336, #d32f2f); }
+        .humor-type.selbstabwertend { background: linear-gradient(135deg, #9C27B0, #7B1FA2); }
+
+        .settings {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.5);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            margin: 30px 0;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .answers {
+            display: grid;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .answer-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .answer-btn:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .answer-btn.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.affiliativ { background: #e8f5e8; border-left: 5px solid #4CAF50; }
+        .feedback.selbstaufwertend { background: #fff3e0; border-left: 5px solid #FF9800; }
+        .feedback.aggressiv { background: #ffebee; border-left: 5px solid #f44336; }
+        .feedback.selbstabwertend { background: #f3e5f5; border-left: 5px solid #9C27B0; }
+
+        .results-container {
+            margin: 30px 0;
+        }
+
+        .chart-container {
+            margin: 30px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            gap: 15px;
+        }
+
+        .chart-label {
+            width: 150px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .chart-bar-fill {
+            height: 30px;
+            border-radius: 15px;
+            min-width: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: all 0.5s ease;
+        }
+
+        .detailed-results {
+            margin: 30px 0;
+        }
+
+        .result-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .result-question {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-answer {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .result-type {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .result-recommendation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-style: italic;
+            color: #555;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Humor-Selbsttest</h1>
+            <p>Entdecken Sie Ihren Humorstil im Klassenzimmer</p>
+        </div>
+
+        <div class="content">
+            <!-- Start Screen -->
+            <div id="startScreen" class="start-screen">
+                <h2>Welcher Humor-Typ sind Sie?</h2>
+                <p>Dieser Test basiert auf den wissenschaftlichen Erkenntnissen von Rod Martin und hilft Ihnen, Ihren bevorzugten Humorstil zu identifizieren. Als Primarlehrer können Sie diese Erkenntnisse nutzen, um bewusster mit Humor im Klassenzimmer umzugehen.</p>
+                
+                <div class="humor-types">
+                    <div class="humor-type affiliativ">
+                        <strong>Affiliativer Humor</strong><br>
+                        Verbindend & Warmherzig
+                    </div>
+                    <div class="humor-type selbstaufwertend">
+                        <strong>Selbstaufwertender Humor</strong><br>
+                        Positiv & Resilient
+                    </div>
+                    <div class="humor-type aggressiv">
+                        <strong>Aggressiver Humor</strong><br>
+                        Verletzend & Ausgrenzend
+                    </div>
+                    <div class="humor-type selbstabwertend">
+                        <strong>Selbstabwertender Humor</strong><br>
+                        Selbstkritisch & Zweifelnd
+                    </div>
+                </div>
+
+                <div class="settings">
+                    <h3>Einstellungen</h3>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="instantFeedback" checked>
+                        <label for="instantFeedback">Direktes Feedback nach jeder Antwort anzeigen</label>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="startTest()">Test beginnen</button>
+            </div>
+
+            <!-- Question Screen -->
+            <div id="questionScreen" class="question-screen hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="questionNumber"></div>
+                
+                <div class="question-container">
+                    <div class="question-text" id="questionText"></div>
+                    <div class="answers" id="answersContainer"></div>
+                    <div class="feedback" id="feedbackContainer"></div>
+                </div>
+
+                <div class="navigation">
+                    <button class="btn" id="prevBtn" onclick="previousQuestion()" disabled>← Zurück</button>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Weiter →</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="results-screen hidden">
+                <h2>🎉 Ihre Humor-Analyse</h2>
+                
+                <div class="chart-container">
+                    <h3>Ihre Humorstil-Verteilung</h3>
+                    <div id="chartContainer"></div>
+                </div>
+
+                <div class="detailed-results">
+                    <h3>Detaillierte Auswertung</h3>
+                    <div id="detailedResults"></div>
+                </div>
+
+                <div class="navigation">
+                    <button class="btn" onclick="restartTest()">Test wiederholen</button>
+                    <button class="btn" onclick="exportResults()">Ergebnisse exportieren</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test-Daten
+        const questions = [
+            {
+                text: "Ein Schüler macht einen kleinen Fehler beim Vorlesen. Wie reagieren Sie?",
+                answers: [
+                    { text: "Ich lächle warmherzig und sage: 'Das passiert uns allen, lass uns das Wort zusammen nochmal anschauen.'", type: "affiliativ" },
+                    { text: "Ich erzähle, wie ich als Kind auch solche Lesefehler gemacht habe und wir alle darüber lachen können.", type: "selbstaufwertend" },
+                    { text: "Ich sage scherzhaft: 'Na, warst du heute Morgen zu müde für die Buchstaben?'", type: "aggressiv" },
+                    { text: "Ich mache einen Scherz über meine eigenen Lesefehler und wie schlecht ich manchmal bin.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "In der Pause erzählen Ihnen Kollegen einen Witz. Wie reagieren Sie typischerweise?",
+                answers: [
+                    { text: "Ich lache herzlich mit und erzähle einen ähnlich harmlosen Witz zurück.", type: "affiliativ" },
+                    { text: "Ich genieße den Moment und erzähle eine lustige Anekdote aus meinem Leben.", type: "selbstaufwertend" },
+                    { text: "Ich überbiete den Witz mit einem noch schärferen über die Schulleitung.", type: "aggressiv" },
+                    { text: "Ich lache mit, erzähle aber dann, wie schlecht ich selbst im Witze-erzählen bin.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Ein Schüler macht eine ungewöhnlich kreative, aber falsche Antwort. Ihre Reaktion:",
+                answers: [
+                    { text: "Ich anerkenne die Kreativität: 'Was für eine interessante Idee! Lass uns schauen, wie wir sie zur richtigen Antwort führen können.'", type: "affiliativ" },
+                    { text: "Ich teile eine eigene kreative Fehleinschätzung aus meiner Schulzeit und wir lachen gemeinsam.", type: "selbstaufwertend" },
+                    { text: "Ich sage augenzwinkernd: 'So kreativ falsch war ich in deinem Alter nie!'", type: "aggressiv" },
+                    { text: "Ich gestehe: 'Ich hätte wahrscheinlich genauso geantwortet - oder noch falscher!'", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Während einer langweiligen Lehrerkonferenz denken Sie:",
+                answers: [
+                    { text: "Ich könnte nachher mit den Kollegen einen harmlosen Scherz über die endlosen Präsentationen machen.", type: "affiliativ" },
+                    { text: "Ich sammle mentale Notizen für eine lustige Geschichte, die ich später erzählen kann.", type: "selbstaufwertend" },
+                    { text: "Ich denke mir sarkastische Kommentare über die Schulleitung aus.", type: "aggressiv" },
+                    { text: "Ich denke, dass ich wahrscheinlich genauso langweilig bin, wenn ich unterrichte.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Ein Schüler beschwert sich, dass Mathe langweilig ist. Sie antworten:",
+                answers: [
+                    { text: "'Lass uns Mathe zu einem Abenteuer machen! Wer findet den Schatz in dieser Aufgabe?'", type: "affiliativ" },
+                    { text: "'Ich dachte früher auch, Mathe sei langweilig - bis ich entdeckte, dass Zahlen wie Zaubertricks funktionieren!'", type: "selbstaufwertend" },
+                    { text: "'Langweilig? Warte ab, bis du siehst, was in der nächsten Stunde kommt!'", type: "aggressiv" },
+                    { text: "'Du hast recht, ich bin wahrscheinlich nicht gut darin, Mathe spannend zu machen.'", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Sie haben sich bei einer Erklärung verhaspelt. Wie gehen Sie damit um?",
+                answers: [
+                    { text: "Ich lache mit der Klasse und sage: 'Manchmal stolpern sogar Lehrpersonen über Wörter. Lass uns das nochmal versuchen!'", type: "affiliativ" },
+                    { text: "Ich mache daraus eine Lernchance: 'Seht ihr, auch Erwachsene machen Fehler - und das ist völlig normal!'", type: "selbstaufwertend" },
+                    { text: "Ich sage: 'Ihr seid heute aber besonders kritische Zuhörer!'", type: "aggressiv" },
+                    { text: "Ich entschuldige mich mehrfach und betone, wie schlecht ich heute bin.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Ein Elterngespräch läuft angespannt. Sie lockern die Atmosphäre auf durch:",
+                answers: [
+                    { text: "Eine warmherzige Anekdote über die positiven Seiten ihres Kindes.", type: "affiliativ" },
+                    { text: "Eine Geschichte aus meiner eigenen Schulzeit, die zeigt, dass alle Kinder Herausforderungen haben.", type: "selbstaufwertend" },
+                    { text: "Einen ironischen Kommentar über die Herausforderungen des Lehrerberufs.", type: "aggressiv" },
+                    { text: "Den Hinweis, dass ich als Lehrperson wahrscheinlich auch vieles falsch mache.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Ihre Klasse ist besonders unruhig. Mit Humor versuchen Sie:",
+                answers: [
+                    { text: "Ein gemeinsames Spiel oder eine lustige Bewegungsübung zu starten.", type: "affiliativ" },
+                    { text: "Von einer Zeit zu erzählen, als Sie selbst so unruhig waren und was geholfen hat.", type: "selbstaufwertend" },
+                    { text: "Einen sarkastischen Kommentar über das Energielevel der Klasse zu machen.", type: "aggressiv" },
+                    { text: "Zu scherzen, dass Sie wahrscheinlich zu langweilig unterrichten.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Ein schüchterner Schüler traut sich nicht zu antworten. Sie ermutigen ihn mit:",
+                answers: [
+                    { text: "'Deine Ideen sind wertvoll. Wir hören alle gerne zu, was du denkst.'", type: "affiliativ" },
+                    { text: "'Ich war früher auch schüchtern. Manchmal haben die leisesten Stimmen die besten Ideen!'", type: "selbstaufwertend" },
+                    { text: "'Komm schon, so schlimm kann deine Antwort gar nicht sein!'", type: "aggressiv" },
+                    { text: "'Keine Sorge, ich stelle auch oft dumme Fragen!'", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Nach einem besonders chaotischen Schultag denken Sie:",
+                answers: [
+                    { text: "Morgen wird besser - und ich habe eine lustige Geschichte für meine Familie.", type: "affiliativ" },
+                    { text: "Solche Tage zeigen mir, wie stark und anpassungsfähig ich bin.", type: "selbstaufwertend" },
+                    { text: "Wenigstens war ich nicht die einzige, die heute überfordert war.", type: "aggressiv" },
+                    { text: "Ich bin wahrscheinlich einfach nicht für diesen Beruf geeignet.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Bei der Schulaufführung passiert eine kleine Panne. Sie reagieren:",
+                answers: [
+                    { text: "Mit einem Lächeln und verwandeln es in einen charmanten Teil der Show.", type: "affiliativ" },
+                    { text: "Ich erzähle später, wie auch große Schauspieler solche Momente haben.", type: "selbstaufwertend" },
+                    { text: "Mit einem ironischen Kommentar über die 'Perfektion' der Aufführung.", type: "aggressiv" },
+                    { text: "Ich entschuldige mich bei allen für meine schlechte Vorbereitung.", type: "selbstabwertend" }
+                ]
+            },
+            {
+                text: "Ein Kollege kritisiert Ihre Unterrichtsmethode. Innerlich reagieren Sie:",
+                answers: [
+                    { text: "Ich bleibe offen für Feedback und suche das Verbindende in unserem Gespräch.", type: "affiliativ" },
+                    { text: "Ich reflektiere über die Kritik und sehe sie als Chance zur Verbesserung.", type: "selbstaufwertend" },
+                    { text: "Ich denke mir eine schlagfertige Antwort über seine Methoden aus.", type: "aggressiv" },
+                    { text: "Ich denke, dass er wahrscheinlich recht hat und ich vieles falsch mache.", type: "selbstabwertend" }
+                ]
+            }
+        ];
+
+        const humorTypes = {
+            affiliativ: {
+                name: "Affiliativer Humor",
+                color: "#4CAF50",
+                description: "Verbindender, warmherziger Humor, der Beziehungen stärkt",
+                recommendation: "Dieser Humorstil ist ideal für das Klassenzimmer. Setzen Sie ihn bewusst ein, um Vertrauen aufzubauen."
+            },
+            selbstaufwertend: {
+                name: "Selbstaufwertender Humor",
+                color: "#FF9800", 
+                description: "Positiver, resilienter Humor, der das eigene Wohlbefinden stärkt",
+                recommendation: "Dieser Humorstil zeigt Stärke und Authentizität. Teilen Sie positive Erfahrungen mit Ihren Schülern."
+            },
+            aggressiv: {
+                name: "Aggressiver Humor",
+                color: "#f44336",
+                description: "Verletzender Humor auf Kosten anderer",
+                recommendation: "Vorsicht: Dieser Humorstil kann verletzen. Versuchen Sie, Ironie durch Warmherzigkeit zu ersetzen."
+            },
+            selbstabwertend: {
+                name: "Selbstabwertender Humor",
+                color: "#9C27B0",
+                description: "Selbstkritischer Humor, der das eigene Selbstbild schwächt",
+                recommendation: "Achten Sie darauf, nicht zu selbstkritisch zu sein. Ihre Schüler brauchen eine selbstbewusste Lehrperson."
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+        let showInstantFeedback = true;
+
+        function startTest() {
+            showInstantFeedback = document.getElementById('instantFeedback').checked;
+            currentQuestion = 0;
+            answers = [];
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('questionScreen').classList.remove('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Frage ${currentQuestion + 1} von ${questions.length}`;
+            document.getElementById('questionText').textContent = question.text;
+            
+            // Progress bar update
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Shuffle answers
+            const shuffledAnswers = [...question.answers].sort(() => Math.random() - 0.5);
+            
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+            
+            shuffledAnswers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer.text;
+                btn.onclick = () => selectAnswer(answer, btn);
+                container.appendChild(btn);
+            });
+            
+            // Hide feedback
+            document.getElementById('feedbackContainer').classList.remove('show');
+            document.getElementById('feedbackContainer').className = 'feedback';
+            
+            // Update navigation
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectAnswer(answer, btnElement) {
+            // Remove previous selection
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Add selection
+            btnElement.classList.add('selected');
+            
+            // Store answer
+            answers[currentQuestion] = answer;
+            
+            // Show feedback if enabled
+            if (showInstantFeedback) {
+                showFeedback(answer);
+            }
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function showFeedback(answer) {
+            const feedback = document.getElementById('feedbackContainer');
+            const type = humorTypes[answer.type];
+            
+            feedback.className = `feedback ${answer.type} show`;
+            feedback.innerHTML = `
+                <strong>${type.name}</strong><br>
+                ${type.description}<br>
+                <small><em>${type.recommendation}</em></small>
+            `;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+                
+                // Restore previous answer if exists
+                if (answers[currentQuestion]) {
+                    const answerText = answers[currentQuestion].text;
+                    const buttons = document.querySelectorAll('.answer-btn');
+                    buttons.forEach(btn => {
+                        if (btn.textContent === answerText) {
+                            btn.classList.add('selected');
+                            document.getElementById('nextBtn').disabled = false;
+                            if (showInstantFeedback) {
+                                showFeedback(answers[currentQuestion]);
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        function showResults() {
+            document.getElementById('questionScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            // Calculate results
+            const results = {};
+            Object.keys(humorTypes).forEach(type => {
+                results[type] = 0;
+            });
+            
+            answers.forEach(answer => {
+                results[answer.type]++;
+            });
+            
+            // Convert to percentages
+            const percentages = {};
+            Object.keys(results).forEach(type => {
+                percentages[type] = Math.round((results[type] / answers.length) * 100);
+            });
+            
+            // Create chart
+            createChart(percentages);
+            
+            // Create detailed results
+            createDetailedResults();
+        }
+
+        function createChart(percentages) {
+            const container = document.getElementById('chartContainer');
+            container.innerHTML = '';
+            
+            Object.keys(humorTypes).forEach(type => {
+                const percentage = percentages[type];
+                const typeData = humorTypes[type];
+                
+                const barContainer = document.createElement('div');
+                barContainer.className = 'chart-bar';
+                
+                const label = document.createElement('div');
+                label.className = 'chart-label';
+                label.textContent = typeData.name;
+                
+                const barFill = document.createElement('div');
+                barFill.className = 'chart-bar-fill';
+                barFill.style.backgroundColor = typeData.color;
+                barFill.style.width = `${Math.max(percentage, 5)}%`;
+                barFill.textContent = `${percentage}%`;
+                
+                barContainer.appendChild(label);
+                barContainer.appendChild(barFill);
+                container.appendChild(barContainer);
+            });
+        }
+
+        function createDetailedResults() {
+            const container = document.getElementById('detailedResults');
+            container.innerHTML = '';
+            
+            answers.forEach((answer, index) => {
+                const question = questions[index];
+                const typeData = humorTypes[answer.type];
+                
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                
+                item.innerHTML = `
+                    <div class="result-question">Frage ${index + 1}: ${question.text}</div>
+                    <div class="result-answer"><strong>Ihre Antwort:</strong> ${answer.text}</div>
+                    <div class="result-type" style="background-color: ${typeData.color}">${typeData.name}</div>
+                    <div class="result-recommendation">${typeData.recommendation}</div>
+                `;
+                
+                container.appendChild(item);
